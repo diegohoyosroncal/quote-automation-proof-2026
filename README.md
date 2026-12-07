@@ -2,6 +2,8 @@
 
 **Ten automated tests passed on the exact code published here** (see [execution receipt](evidence/2026-10-16_execution_receipt.json)). This is a reproducible synthetic-data demo, **not** a paid customer deployment or an n8n/WhatsApp integration.
 
+**Reviewer shortcut:** [Automation Engineering Work Sample](WORK_SAMPLE.md) — problem, reliability controls, tests, security boundary, and reproducible evidence in one page.
+
 ## Have a supplier-price or quotation workflow to automate?
 
 **[Open a structured paid-pilot inquiry (GitHub)](https://github.com/diegohoyosroncal/quote-automation-proof-2026/issues/new?template=paid-pilot.yml)** — use only fictional or redacted examples. No commitment or payment occurs by submitting.
