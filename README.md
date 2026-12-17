@@ -1,6 +1,6 @@
 # Supplier Quote Automation — tested synthetic proof
 
-**Ten automated tests passed on the exact code published here** (see [execution receipt](evidence/2026-10-16_execution_receipt.json)). This is a reproducible synthetic-data demo, **not** a paid customer deployment or an n8n/WhatsApp integration.
+**Seventeen automated tests pass on the code here** (see historical baseline [execution receipt](evidence/2026-10-16_execution_receipt.json)). This is a reproducible synthetic-data demo, **not** a paid customer deployment or an n8n/WhatsApp integration.
 
 ## Have a supplier-price or quotation workflow to automate?
 
@@ -18,7 +18,7 @@ A first paid milestone can cover **CSV normalization, price/stock validation, an
 
 **Digital kits and payment availability:** The previously advertised Peru Shopify checkout is currently unavailable. Do not treat that link as an active payment route or rely on the expired October 2026 promotion. For a downloadable kit or a custom paid pilot, use the [email inquiry](mailto:diegohoyos2024@gmail.com?subject=Paid%20Pilot%20Inquiry%20-%20Supplier%20Quotes) above; scope, delivery, a working payment method and the current price must be confirmed before any purchase. This repository does **not** process payments.
 
-**Separate Whop listings (current checkout and payout status not independently verified):** [AR and invoice tracker (Excel)](https://whop.com/ar-tracker/products/accounts-receivable-tracker-for-small-business-excel/) and [WhatsApp sales follow-up kit](https://whop.com/ar-tracker/products/kit-express-whatsapp-sales-collections-system-for-small-business/). These are separate products, not functionality in this technical demo. Verify the live provider checkout, delivery and fees before ordering; a listing does not prove a paid sale.
+**Separate Whop listings (payouts pending KYC+2FA and digital delivery not yet independently verified post-purchase):** [AR and invoice tracker (Excel)](https://whop.com/ar-tracker/products/accounts-receivable-tracker-for-small-business-excel/) and [WhatsApp sales follow-up kit (US$10.90 one-time)](https://whop.com/ar-tracker/products/kit-express-whatsapp-sales-collections-system-for-small-business/). These are separate products, not functionality in this technical demo. Verify the live provider checkout, delivery and fees before ordering; a listing does not prove a paid external sale.
 
 ---
 
@@ -33,8 +33,8 @@ Only standard Python is needed. No customer data, credentials, payment, internet
 
 ## Deliverables
 
-- `motor.py` — validation, margin, supplier comparison and quote-draft generation
-- `test_motor.py` — 10 executable tests
+- `motor.py` — validation, duplicate `(proveedor, sku)` detection, margin floor, supplier comparison, deterministic ranking and atomic quote-draft generation
+- `test_motor.py` — 17 executable tests (offline, standard library only)
 - `resultados/catalogo_demo.csv`, `alertas_demo.json`, `cotizacion_demo.txt`, `registro_prueba.json` generated locally
 
 The demonstration does **not** import real supplier lists, convert RFQ PDFs, send WhatsApp messages, run in n8n or access Google Sheets. Those integrations must be scoped separately against a buyer's approved data schema and environment. Human supplier price approval remains the buyer's own business control; this is not the owner's labor.
