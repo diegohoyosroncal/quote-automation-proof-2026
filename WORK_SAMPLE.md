@@ -22,7 +22,7 @@ It deliberately does **not** connect to customer accounts, messaging platforms, 
 
 ## Executable tests
 
-`test_motor.py` contains 10 unit tests covering:
+`test_motor.py` currently defines 17 unit tests covering:
 
 1. expected supplier coverage;
 2. expected valid-row count;
@@ -33,9 +33,16 @@ It deliberately does **not** connect to customer accounts, messaging platforms, 
 7. three-option quote generation;
 8. stock-priority ordering;
 9. the no-send / fictional-output guard;
-10. the no-stock fallback.
+10. the no-stock fallback;
+11. rejection of NaN, infinity, boolean costs, and invalid margins;
+12. validation of blank fields and invalid numeric types;
+13. duplicate supplier/SKU detection with normalized identifiers;
+14. case-insensitive product matching and word boundaries;
+15. deterministic tie-breaking independent of input order;
+16. CSV header generation for empty catalogs;
+17. repeatable output SHA-256 hashes and zero-contact/zero-payment safeguards.
 
-The repository includes a point-in-time execution receipt in `evidence/2026-10-16_execution_receipt.json` showing **10 tests run, 10 passed, 0 failures, 0 errors**.
+The historical execution receipt in `evidence/2026-10-16_execution_receipt.json` shows **10 tests run, 10 passed, 0 failures, 0 errors** on the October 2026 version. The current source defines 17 tests; that historical receipt does **not** establish that all 17 have passed. Run the command below against the current commit for a fresh result.
 
 ## Reproduce locally
 
