@@ -3,6 +3,7 @@ import csv
 import io
 import json
 import os
+import hmac
 import zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from html import escape
@@ -56,7 +57,23 @@ def process_csv(raw, query):
     return output.getvalue()
 
 class Handler(BaseHTTPRequestHandler):
+    def authorized(self):
+        expected = os.environ.get('DEMO_ACCESS_TOKEN', '')
+        if not expected:
+            self.send_error(503, 'Access token not configured')
+            return False
+        supplied = self.headers.get('Authorization', '')
+        if not hmac.compare_digest(supplied.encode('utf-8'), ('Bearer ' + expected).encode('utf-8')):
+            self.send_response(401)
+            self.send_header('WWW-Authenticate', 'Bearer realm="private-demo"')
+            self.send_header('Content-Length', '0')
+            self.end_headers()
+            return False
+        return True
+
     def do_GET(self):
+        if not self.authorized():
+            return
         if urlsplit(self.path).path != "/":
             self.send_error(404)
             return
@@ -68,6 +85,8 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_POST(self):
+        if not self.authorized():
+            return
         if urlsplit(self.path).path != "/procesar":
             self.send_error(404)
             return
