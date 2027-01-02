@@ -4,6 +4,7 @@ import io
 import json
 import os
 import hmac
+import base64
 import zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from html import escape
@@ -63,9 +64,10 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(503, 'Access token not configured')
             return False
         supplied = self.headers.get('Authorization', '')
-        if not hmac.compare_digest(supplied.encode('utf-8'), ('Bearer ' + expected).encode('utf-8')):
+        valid = 'Basic ' + base64.b64encode(('demo:' + expected).encode('utf-8')).decode('ascii')
+        if not hmac.compare_digest(supplied.encode('utf-8'), valid.encode('utf-8')):
             self.send_response(401)
-            self.send_header('WWW-Authenticate', 'Bearer realm="private-demo"')
+            self.send_header('WWW-Authenticate', 'Basic realm="private-demo", charset="UTF-8"')
             self.send_header('Content-Length', '0')
             self.end_headers()
             return False
