@@ -57,7 +57,7 @@ class HTTPTests(unittest.TestCase):
         conn.close()
 
     def test_valid_csv_with_active_test_entitlement(self):
-        csv_data = b"proveedor,sku,nombre,categoria,especificaciones,costo_anterior,costo_actual,stock,entrega_dias\\nDemo,A1,Notebook,Notebook,i5 16 512,100,110,4,2\\n"
+        csv_data = b"proveedor,sku,nombre,categoria,especificaciones,costo_anterior,costo_actual,stock,entrega_dias\nDemo,A1,Notebook,Notebook,i5 16 512,100,110,4,2\n"
         conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
         auth = "Basic " + base64.b64encode(b"demo:test-only-token").decode()
         conn.request("POST", "/procesar?q=notebook", body=csv_data, headers={"Content-Type":"text/csv", "Authorization":auth, "X-Subscription-Key":"x"*40})
