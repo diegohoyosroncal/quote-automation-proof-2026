@@ -7,16 +7,17 @@ import urllib.request
 import zipfile
 import io
 import os
+import base64
 
 class HTTPTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.port = 18765
-        env = dict(os.environ, PORT=str(cls.port))
+        env = dict(os.environ, PORT=str(cls.port), DEMO_ACCESS_TOKEN='test-only-token')
         cls.proc = subprocess.Popen([sys.executable, "self_service.py"], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
         for _ in range(40):
             try:
-                urllib.request.urlopen(f"http://127.0.0.1:{cls.port}/", timeout=.2).close()
+                urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{cls.port}/", headers={"Authorization": "Basic " + base64.b64encode(b"demo:test-only-token").decode()}), timeout=.2).close()
                 break
             except Exception:
                 time.sleep(.1)
@@ -29,13 +30,18 @@ class HTTPTests(unittest.TestCase):
             cls.proc.terminate()
             cls.proc.wait(timeout=5)
     def test_get_index(self):
-        with urllib.request.urlopen(f"http://127.0.0.1:{self.port}/") as r:
+        with urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{self.port}/", headers={"Authorization": "Basic " + base64.b64encode(b"demo:test-only-token").decode()})) as r:
             self.assertEqual(r.status, 200)
             self.assertIn(b"CSV", r.read())
+    def test_unauthenticated_rejected(self):
+        with self.assertRaises(urllib.error.HTTPError) as e:
+            urllib.request.urlopen(f'http://127.0.0.1:{self.port}/')
+        self.assertEqual(e.exception.code, 401)
+
     def test_post_csv_zip(self):
         csv_data = b"proveedor,sku,nombre,categoria,especificaciones,costo_anterior,costo_actual,stock,entrega_dias\nDemo,A1,Notebook,Notebook,i5 16 512,100,110,4,2\n"
         conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
-        conn.request("POST", "/procesar?q=notebook", body=csv_data, headers={"Content-Type":"text/csv"})
+        conn.request("POST", "/procesar?q=notebook", body=csv_data, headers={"Content-Type":"text/csv", "Authorization": "Basic " + base64.b64encode(b"demo:test-only-token").decode()})
         r=conn.getresponse()
         self.assertEqual(r.status, 200)
         with zipfile.ZipFile(io.BytesIO(r.read())) as z:
