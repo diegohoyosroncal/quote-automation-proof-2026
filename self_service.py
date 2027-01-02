@@ -19,15 +19,16 @@ HTML = """<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewp
 <h1>Validador de catálogos CSV</h1><p>Prototipo local sin pagos ni almacenamiento de clientes. No usar datos sensibles.</p>
 <form method="post" action="/procesar" enctype="text/plain" id="form">
 <label>CSV UTF-8 con encabezados requeridos</label><input type="file" id="file" accept=".csv,text/csv" required>
-<label>Solicitud de cotización</label><input id="query" value="notebook office i5 16 512" maxlength="200">
+<label>Clave de suscripción (solo si está habilitada)</label><input id="subscription" type="password" autocomplete="off" placeholder="Clave de acceso"><label>Solicitud de cotización</label><input id="query" value="notebook office i5 16 512" maxlength="200">
 <button>Procesar y descargar ZIP</button></form><p id="status"></p>
 <script>
 document.getElementById('form').onsubmit=async e=>{
 e.preventDefault();const f=document.getElementById('file').files[0];
 if(!f||f.size>1048576){document.getElementById('status').textContent='CSV inválido o mayor de 1 MiB';return}
 const q=document.getElementById('query').value;
-const response=await fetch('/procesar?q='+encodeURIComponent(q),{method:'POST',headers:{'Content-Type':'text/csv'},body:await f.arrayBuffer()});
-if(!response.ok){document.getElementById('status').textContent=await response.text();return}
+const key=document.getElementById('subscription').value;
+const response=await fetch('/procesar?q='+encodeURIComponent(q),{method:'POST',headers:{'Content-Type':'text/csv',...(key?{'X-Subscription-Key':key}:{})},body:await f.arrayBuffer()});
+if(!response.ok){document.getElementById('status').textContent=response.status===403?'Suscripción no activa o clave incorrecta':(await response.text()||'Acceso denegado');return}
 const blob=await response.blob(),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='resultado.zip';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 document.getElementById('status').textContent='Archivo generado localmente';
 };</script></html>"""
