@@ -3,6 +3,7 @@
 Accounts must be provisioned offline from a verified billing source.
 Never use this module as evidence that a payment occurred.
 """
+from contextlib import closing
 import hashlib
 import hmac
 import os
@@ -17,7 +18,7 @@ def _db():
     return sqlite3.connect(path, timeout=5)
 
 def initialize():
-    with _db() as db:
+    with closing(_db()) as db, db:
         db.execute("""CREATE TABLE IF NOT EXISTS entitlements (
             customer_id TEXT PRIMARY KEY,
             key_hash TEXT NOT NULL UNIQUE,
@@ -31,7 +32,7 @@ def is_active(api_key, now=None):
         return False
     digest = hashlib.sha256(api_key.encode("utf-8")).hexdigest()
     try:
-        with _db() as db:
+        with closing(_db()) as db, db:
             row = db.execute("SELECT paid_until FROM entitlements WHERE key_hash = ?", (digest,)).fetchone()
         return bool(row and row[0] > (time.time() if now is None else now))
     except (sqlite3.Error, RuntimeError, OSError):
@@ -44,7 +45,7 @@ def provision_verified(customer_id, api_key, paid_until, billing_reference):
     if not isinstance(paid_until, int) or paid_until <= int(time.time()):
         raise ValueError("Subscription must expire in the future")
     digest = hashlib.sha256(api_key.encode("utf-8")).hexdigest()
-    with _db() as db:
+    with closing(_db()) as db, db:
         db.execute("""INSERT INTO entitlements(customer_id,key_hash,paid_until,billing_reference)
             VALUES(?,?,?,?) ON CONFLICT(customer_id) DO UPDATE SET
             key_hash=excluded.key_hash,paid_until=excluded.paid_until,
