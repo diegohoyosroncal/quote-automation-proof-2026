@@ -46,18 +46,13 @@ class HTTPTests(unittest.TestCase):
         response.read()
         conn.close()
 
-    def test_post_csv_zip(self):
-        # Disable billing gate for legacy CSV smoke test only.
-        # The server was launched with REQUIRE_SUBSCRIPTION=1, so the request must be denied.
+    def test_valid_csv_denied_without_subscription(self):
         csv_data = b"proveedor,sku,nombre,categoria,especificaciones,costo_anterior,costo_actual,stock,entrega_dias\nDemo,A1,Notebook,Notebook,i5 16 512,100,110,4,2\n"
         conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
         conn.request("POST", "/procesar?q=notebook", body=csv_data, headers={"Content-Type":"text/csv", "Authorization": "Basic " + base64.b64encode(b"demo:test-only-token").decode()})
         r=conn.getresponse()
         self.assertEqual(r.status, 403)
-        # Without a verified entitlement, even a valid CSV must not produce a ZIP.
-        return
-        with zipfile.ZipFile(io.BytesIO(r.read())) as z:
-            self.assertIn("alertas.json", z.namelist())
+        self.assertEqual(r.read(), b"")
         conn.close()
 if __name__ == "__main__":
     unittest.main()
