@@ -10,6 +10,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from html import escape
 from urllib.parse import urlsplit
 from motor import construir_catalogo, cotizar
+from entitlements import is_active
 
 MAX_BYTES = 1024 * 1024
 FIELDS = {"proveedor", "sku", "nombre", "categoria", "especificaciones", "costo_anterior", "costo_actual", "stock", "entrega_dias"}
@@ -93,6 +94,13 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(404)
             return
         from urllib.parse import parse_qs
+        if os.environ.get("REQUIRE_SUBSCRIPTION") == "1":
+            key = self.headers.get("X-Subscription-Key", "")
+            if not is_active(key):
+                self.send_response(403)
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
         try:
             size = int(self.headers.get("Content-Length", "-1"))
             if size < 0 or size > MAX_BYTES:
