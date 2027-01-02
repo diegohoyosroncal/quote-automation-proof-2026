@@ -19,4 +19,4 @@ jobs:
         with:
           python-version: '3.12'
       - name: Unit tests
-        run: python -m unittest -v test_motor.py test_self_service.py test_http_smoke.py test_entitlements.py
+        run: python -m unittest -v test_motor.py test_self_service.py test_http_smoke.py test_entitlements.py test_stripe_verification.py
